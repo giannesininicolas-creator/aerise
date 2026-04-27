@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Aerise — Real listeners. Real algorithm.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="https://aesthetics-media.b-cdn.net/590413043_18137536270464754_531609080866287626_n.jpg"/>
+<link rel="stylesheet" href="mobile-fix.css"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #050403;
+    color: #F8F5F0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  /* Fine noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.02;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  ::placeholder { color: #B8AFA3; }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,138,0,0.35); border-radius: 2px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.4); cursor: pointer; }
+
+  .scroll-line {
+    position: fixed; left: 0; top: 0;
+    width: 2px; height: 0%;
+    background: linear-gradient(to bottom, #FF5A00, #FF8A00 45%, #FFB000);
+    z-index: 200; transition: height 100ms linear;
+    border-radius: 0 2px 2px 0;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes skeletonPulse {
+    0%,100% { opacity: 0.4; }
+    50%     { opacity: 0.8; }
+  }
+  @keyframes bobDown {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%     { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes floatOrb {
+    0%,100% { transform: translateX(-50%) translateY(0) scale(1); }
+    50%     { transform: translateX(-50%) translateY(-18px) scale(1.04); }
+  }
+  @keyframes ambientDrift {
+    0%,100% { transform: translate(0, 0); }
+    50%     { transform: translate(2%, -2%); }
+  }
+  @keyframes marqueeLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes marqueeRight {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
+  }
+  .marquee-ltr { animation: marqueeLeft 180s linear infinite; }
+  .marquee-rtl { animation: marqueeLeft 180s linear infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    .marquee-ltr, .marquee-rtl { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-line" id="scroll-line"></div>
+<div id="root"></div>
+
+<script type="text/babel" src="components/utils.jsx"></script>
+<script type="text/babel" src="components/Ambient.jsx"></script>
+<script type="text/babel" src="components/SpotifyAPI.jsx"></script>
+<script type="text/babel" src="components/SearchBar.jsx"></script>
+<script type="text/babel" src="components/Nav.jsx"></script>
+<script type="text/babel" src="components/Hero.jsx"></script>
+<script type="text/babel" src="components/TrackDetails.jsx"></script>
+<script type="text/babel" src="components/ArtistConfirm.jsx"></script>
+<script type="text/babel" src="components/Pricing.jsx"></script>
+<script type="text/babel" src="components/Booking.jsx"></script>
+<script type="text/babel" src="components/Marquee1.jsx"></script>
+<script type="text/babel" src="components/Marquee2.jsx"></script>
+<script type="text/babel" src="components/Sections.jsx"></script>
+
+
+<!-- Loading-order fix: inline helpers used by inline App scripts -->
+<script type="text/babel">
+// Mirror of useWindowWidth from utils.jsx — inlined to avoid race conditions
+function useWindowWidth() {
+  const [w, setW] = React.useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  React.useEffect(() => {
+    const fn = () => setW(window.innerWidth);
+    window.addEventListener('resize', fn, { passive: true });
+    return () => window.removeEventListener('resize', fn);
+  }, []);
+  return w;
+}
+
+// Mirror of usePageScroll from Ambient.jsx — inlined to avoid race conditions
+function usePageScroll() {
+  const [scrollY, setScrollY] = React.useState(0);
+  React.useEffect(() => {
+    const fn = () => {
+      setScrollY(window.scrollY);
+      const el = document.getElementById('scroll-line');
+      if (el) {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        el.style.height = `${Math.min(pct, 100)}%`;
+      }
+    };
+    fn();
+    window.addEventListener('scroll', fn, { passive: true });
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+  return scrollY;
+}
+
+// Expose globally so external components can access the same instances
+window.useWindowWidth = useWindowWidth;
+window.usePageScroll = usePageScroll;
+</script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "primaryColor": "#FF8A00",
+  "accentColor": "#FFB000",
+  "headlineSize": 108,
+  "showTestimonials": true
+}/*EDITMODE-END*/;
+
+/* ─── FadeIn ─── */
+function FadeIn({ children, delay = 0, direction = 'up', distance = 24 }) {
+  const ref = React.useRef(null);
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0.07, rootMargin: '0px 0px -24px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const transforms = {
+    up:    visible ? 'translateY(0)' : `translateY(${distance}px)`,
+    down:  visible ? 'translateY(0)' : `translateY(-${distance}px)`,
+    left:  visible ? 'translateX(0)' : `translateX(${distance}px)`,
+    right: visible ? 'translateX(0)' : `translateX(-${distance}px)`,
+    scale: visible ? 'scale(1)'      : 'scale(0.96)',
+  };
+  return (
+    <div ref={ref} style={{
+      opacity: visible ? 1 : 0,
+      transform: transforms[direction] || transforms.up,
+      transition: `opacity 700ms ${delay}ms cubic-bezier(0.16,1,0.3,1), transform 700ms ${delay}ms cubic-bezier(0.16,1,0.3,1)`,
+    }}>{children}</div>
+  );
+}
+window.FadeIn = FadeIn;
+
+/* ─── Tweaks Panel ─── */
+function TweaksPanel({ tweaks, setTweaks, visible }) {
+  if (!visible) return null;
+  function update(key, val) {
+    setTweaks(t => ({ ...t, [key]: val }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: val } }, '*');
+  }
+  return (
+    <div style={{
+      position: 'fixed', bottom: '24px', right: '24px', zIndex: 9998,
+      background: 'rgba(5,4,3,0.97)', backdropFilter: 'blur(24px)',
+      border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px',
+      padding: '22px', width: '240px',
+      boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
+    }}>
+      <div style={{ color: '#F8F5F0', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '18px', fontFamily: "'JetBrains Mono', monospace" }}>Tweaks</div>
+      <div style={{ color: '#B8AFA3', fontSize: '10px', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '8px' }}>Accent color</div>
+      <div style={{ display: 'flex', gap: '7px', marginBottom: '18px' }}>
+        {['#FF8A00','#FFB000','#2563EB','#059669','#FF5A00'].map(c => (
+          <div key={c} onClick={() => update('primaryColor', c)} style={{
+            width: '26px', height: '26px', borderRadius: '50%', background: c, cursor: 'pointer',
+            border: tweaks.primaryColor === c ? '2px solid #F8F5F0' : '2px solid transparent',
+            boxShadow: tweaks.primaryColor === c ? `0 0 10px ${c}99` : 'none',
+            transition: 'all 200ms',
+          }} />
+        ))}
+      </div>
+      <div style={{ color: '#B8AFA3', fontSize: '10px', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
+        Headline: {tweaks.headlineSize}px
+      </div>
+      <input type="range" min="48" max="140" step="4" value={tweaks.headlineSize}
+        onChange={e => update('headlineSize', +e.target.value)}
+        style={{ width: '100%', marginBottom: '16px', accentColor: tweaks.primaryColor }}
+      />
+      <label style={{ color: '#B8AFA3', fontSize: '10px', letterSpacing: '0.06em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
+        Testimonials
+        <input type="checkbox" checked={tweaks.showTestimonials} onChange={e => update('showTestimonials', e.target.checked)} />
+      </label>
+    </div>
+  );
+}
+
+/* ─── App ─── */
+function App() {
+  const [tweaks, setTweaks] = React.useState(TWEAK_DEFAULTS);
+  const [tweaksVisible, setTweaksVisible] = React.useState(false);
+  const scrollY = usePageScroll();
+
+  // Flow state: hero → details → pricing → booking
+  // Detect hash on load — if #pricing or #pricing-schedule, start on the pricing step directly.
+  // #pricing-schedule = arriving from Schedule.html → Pricing shows the scheduled variant
+  // (different Stripe links + "Scheduled release" badge).
+  const initialHash = typeof window !== 'undefined' ? window.location.hash : '';
+  const initialStep = (initialHash === '#pricing' || initialHash === '#pricing-schedule') ? 'pricing' : 'hero';
+  const initialVariant = initialHash === '#pricing-schedule' ? 'schedule' : 'standard';
+  const [step, setStep] = React.useState(initialStep);
+  const [pricingVariant, setPricingVariant] = React.useState(initialVariant);
+  const [selection, setSelection] = React.useState(null); // track or artist
+  const [tier, setTier] = React.useState(null);
+
+  // React to hash changes after page load (e.g. nav click)
+  React.useEffect(() => {
+    const onHashChange = () => {
+      const h = window.location.hash;
+      if (h === '#pricing' || h === '#pricing-schedule') {
+        setPricingVariant(h === '#pricing-schedule' ? 'schedule' : 'standard');
+        setStep('pricing');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  function handleSelect(item) {
+    setSelection(item); setStep('details');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function reset() {
+    setSelection(null); setStep('hero');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goPricing() {
+    setStep('pricing');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  return (
+    <div data-screen-label={`Homepage / ${step}`}>
+      <Ambient />
+      <Nav scrollY={scrollY} active="home" />
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} visible={tweaksVisible} />
+
+      {step === 'hero' && (
+        <>
+          <Hero onSelect={handleSelect} />
+          <ArtistsMarquee />
+          <HowItWorks />
+          <Pricing selectedTier={tier} onSelectTier={setTier} onContinue={() => { setStep('booking'); window.scrollTo({top:0, behavior:'smooth'}); }} />
+          <Sections hideHowItWorks={true} />
+        </>
+      )}
+
+      {step === 'details' && selection && (
+        <TrackDetails selection={selection} onReset={reset} onContinue={goPricing} />
+      )}
+
+      {step === 'pricing' && (
+        <div style={{ paddingTop: '64px' }}>
+          <Pricing
+            selectedTier={tier}
+            onSelectTier={setTier}
+            onContinue={() => { setStep('booking'); window.scrollTo({top:0, behavior:'smooth'}); }}
+            variant={pricingVariant}
+          />
+        </div>
+      )}
+
+      {step === 'booking' && (
+        <div style={{ paddingTop: '64px' }}>
+          <Booking
+            artist={selection}
+            tier={tier || { name: 'VIP Pack', price: '287' }}
+            onDone={reset}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Legal — Aerise</title>
+<meta name="description" content="Aerise Inc. is a registered Canadian corporation. Legal notices, privacy policy, terms of service and refund policy."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="https://aesthetics-media.b-cdn.net/590413043_18137536270464754_531609080866287626_n.jpg"/>
+<link rel="stylesheet" href="mobile-fix.css"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #050403; color: #F8F5F0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.02; pointer-events: none; z-index: 9999;
+  }
+  ::-webkit-scrollbar { width: 3px; height: 0; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,138,0,0.35); border-radius: 2px; }
+  .scroll-line {
+    position: fixed; left: 0; top: 0; width: 2px; height: 0%;
+    background: linear-gradient(to bottom, #FF5A00, #FF8A00 45%, #FFB000);
+    z-index: 200; transition: height 100ms linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-line" id="scroll-line"></div>
+<div id="root"></div>
+
+<script type="text/babel" src="components/utils.jsx"></script>
+<script type="text/babel" src="components/Ambient.jsx"></script>
+<script type="text/babel" src="components/Nav.jsx"></script>
+
+<!-- FadeIn must be defined BEFORE LegalContent.jsx loads, because LegalContent uses it -->
+<script type="text/babel">
+function FadeIn({ children, delay = 0, direction = 'up', distance = 24 }) {
+  const ref = React.useRef(null);
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0.07, rootMargin: '0px 0px -24px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const transforms = {
+    up:    visible ? 'translateY(0)' : `translateY(${distance}px)`,
+    left:  visible ? 'translateX(0)' : `translateX(${distance}px)`,
+    right: visible ? 'translateX(0)' : `translateX(-${distance}px)`,
+  };
+  return (
+    <div ref={ref} style={{
+      opacity: visible ? 1 : 0,
+      transform: transforms[direction] || transforms.up,
+      transition: `opacity 700ms ${delay}ms cubic-bezier(0.16,1,0.3,1), transform 700ms ${delay}ms cubic-bezier(0.16,1,0.3,1)`,
+    }}>{children}</div>
+  );
+}
+window.FadeIn = FadeIn;
+</script>
+
+<script type="text/babel" src="components/LegalContent.jsx"></script>
+
+
+<!-- Loading-order fix: inline helpers used by inline App scripts -->
+<script type="text/babel">
+// Mirror of useWindowWidth from utils.jsx — inlined to avoid race conditions
+function useWindowWidth() {
+  const [w, setW] = React.useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  React.useEffect(() => {
+    const fn = () => setW(window.innerWidth);
+    window.addEventListener('resize', fn, { passive: true });
+    return () => window.removeEventListener('resize', fn);
+  }, []);
+  return w;
+}
+
+// Mirror of usePageScroll from Ambient.jsx — inlined to avoid race conditions
+function usePageScroll() {
+  const [scrollY, setScrollY] = React.useState(0);
+  React.useEffect(() => {
+    const fn = () => {
+      setScrollY(window.scrollY);
+      const el = document.getElementById('scroll-line');
+      if (el) {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        el.style.height = `${Math.min(pct, 100)}%`;
+      }
+    };
+    fn();
+    window.addEventListener('scroll', fn, { passive: true });
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+  return scrollY;
+}
+
+// Expose globally so external components can access the same instances
+window.useWindowWidth = useWindowWidth;
+window.usePageScroll = usePageScroll;
+</script>
+
+<script type="text/babel">
+/**
+ * Inline Footer — self-contained, no external deps.
+ * Matches the design of the global footer used on other pages.
+ */
+function LegalFooter() {
+  const w = useWindowWidth();
+  const mobile = w < 768;
+  const linkStyle = {
+    color: '#B8AFA3', fontSize: '13px', textDecoration: 'none',
+    letterSpacing: '-0.01em', transition: 'color 200ms',
+  };
+  const hover = (e, color) => { e.target.style.color = color; };
+  return (
+    <footer style={{
+      borderTop: '1px solid rgba(255,255,255,0.05)',
+      padding: mobile ? '40px 20px' : '64px 48px',
+      position: 'relative',
+    }}>
+      <div style={{
+        maxWidth: '1200px', margin: '0 auto',
+        display: 'flex', justifyContent: 'space-between',
+        alignItems: mobile ? 'flex-start' : 'center',
+        flexWrap: 'wrap', gap: '32px',
+        flexDirection: mobile ? 'column' : 'row',
+      }}>
+        <a href="index.html" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+          <img src="https://aesthetics-media.b-cdn.net/590413043_18137536270464754_531609080866287626_n.jpg" alt="" style={{ width: '26px', height: '26px', objectFit: 'contain' }} />
+          <div>
+            <div style={{ color: '#F8F5F0', fontSize: '13px', fontWeight: 700, letterSpacing: '-0.02em' }}>Aerise</div>
+            <div style={{ color: '#B8AFA3', fontSize: '11px', fontFamily: "'JetBrains Mono', monospace" }}>@aerise</div>
+          </div>
+        </a>
+        <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
+          <a href="Services.html" style={linkStyle} onMouseEnter={e => hover(e, '#F8F5F0')} onMouseLeave={e => hover(e, '#B8AFA3')}>The Winning Strategy</a>
+          <a href="Schedule.html" style={linkStyle} onMouseEnter={e => hover(e, '#F8F5F0')} onMouseLeave={e => hover(e, '#B8AFA3')}>Schedule</a>
+          <a href="Results.html"  style={linkStyle} onMouseEnter={e => hover(e, '#F8F5F0')} onMouseLeave={e => hover(e, '#B8AFA3')}>Results</a>
+          <a href="About.html"    style={linkStyle} onMouseEnter={e => hover(e, '#F8F5F0')} onMouseLeave={e => hover(e, '#B8AFA3')}>About</a>
+          <a href="Legal.html"    style={{...linkStyle, color: '#F8F5F0'}}>Legal</a>
+          <a href="mailto:nico@aerise.com" style={linkStyle} onMouseEnter={e => hover(e, '#F8F5F0')} onMouseLeave={e => hover(e, '#B8AFA3')}>Contact</a>
+        </div>
+        <p style={{ color: '#B8AFA3', fontSize: '11px', fontFamily: "'JetBrains Mono', monospace", margin: 0 }}>
+          © 2026 Aerise Inc.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  const scrollY = usePageScroll();
+  return (
+    <div data-screen-label="Legal">
+      <Ambient />
+      <Nav scrollY={scrollY} active="legal" />
+      <LegalContent />
+      <LegalFooter />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

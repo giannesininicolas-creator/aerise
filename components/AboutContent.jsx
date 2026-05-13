@@ -513,7 +513,7 @@ function AboutContent() {
                 DM us on Instagram
               </a>
               <a
-                href="mailto:nico@aerise.com"
+                href="mailto:nico@aestheticsrec.com"
                 style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   gap: '10px',
@@ -531,7 +531,7 @@ function AboutContent() {
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                   <polyline points="22,6 12,13 2,6"/>
                 </svg>
-                nico@aerise.com
+               nico@aestheticsrec.com
               </a>
             </div>
           </FadeIn>
